@@ -52,4 +52,4 @@ If this ever changes, this page will be updated first and the date above will ch
 
 ## Contact
 
-Questions about this policy: YOUR EMAIL. Tonequad is made by YOUR NAME.
+Questions about this policy: aaroncavanaugh2@outlook.com. Tonequad is made by Aaron Cavanaugh.

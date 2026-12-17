@@ -21,7 +21,7 @@ facts in "The facts about the app" below, which are always true of this app.
 
 ## 1. Privacy policy
 
-URL: `YOUR URL/privacy.html` (the page from `docs/privacy.html`, shown by GitHub Pages; README, Part B).
+URL: `https://aaroncav2.github.io/tonequad/privacy.html` (the page from `docs/privacy.html`, shown by GitHub Pages; README, Part B).
 
 ## 2. App access
 
@@ -33,7 +33,7 @@ URL: `YOUR URL/privacy.html` (the page from `docs/privacy.html`, shown by GitHub
 
 ## 4. Content rating
 
-Start the questionnaire. Email address: `YOUR EMAIL`. Category: **All other app types** (it is a music maker; it is not a game, a
+Start the questionnaire. Email address: `aaroncavanaugh2@outlook.com`. Category: **All other app types** (it is a music maker; it is not a game, a
 social app, a news app or a store). Then answer **No** to every question: violence, blood, fear, sexual content, nudity, bad
 language, controlled substances, gambling, user-to-user communication, sharing the user's location, and digital purchases.
 Expected result: the lowest age rating (Everyone / PEGI 3 / USK 0 or the local equivalent).
@@ -75,7 +75,7 @@ Government app · Financial features · Health apps · News app · COVID-19 cont
 
 ## 9. Store settings, then pricing
 
-- Category **Music & Audio**, contact email `YOUR EMAIL` (see `store-listing.md`).
+- Category **Music & Audio**, contact email `aaroncavanaugh2@outlook.com` (see `store-listing.md`).
 - Countries: all, or choose your own. Price: **Free**.
 
 ## 10. Test, then publish

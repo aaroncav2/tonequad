@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Tonequad for Android: the single-file web app wrapped with Capacitor, with an AdMob banner, built into a signed .aab by GitHub Actions.",
-  "author": "YOUR NAME",
+  "author": "Aaron Cavanaugh",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=24"

@@ -76,8 +76,8 @@ First release.
 | Free or paid | **Free** (a free app can never be switched to paid later; you would have to publish a new app) |
 | Category | **Music & Audio** |
 | Tags | pick up to five that describe music making (Play Console shows the list for the category) |
-| Email address | `YOUR EMAIL` |
-| Website | `YOUR URL/` |
-| Privacy policy | `YOUR URL/privacy.html` |
+| Email address | `aaroncavanaugh2@outlook.com` |
+| Website | `https://aaroncav2.github.io/tonequad/` |
+| Privacy policy | `https://aaroncav2.github.io/tonequad/privacy.html` |
 
 The answers for "App content" (ads, content rating, target audience, Data safety and so on) are in `play-console-answers.md`.
