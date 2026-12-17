@@ -1,0 +1,176 @@
+# Tonequad for Android · build the app on one of GitHub's computers.
+#
+# You pick one of two builds when you press "Run workflow":
+#   test      a test app (.apk) you can install on your own phone. It shows Google's labelled test ads and needs no secrets
+#             and no AdMob account, so it is the first thing to try. Download it from the finished run (Artifacts).
+#   release   the signed Google Play bundle (.aab) with your real AdMob ads. It needs the three keystore secrets and the two
+#             AdMob variables (README, Parts B and C). Upload the .aab in Play Console.
+#
+# What it does, in order: checks the kit and your secrets, installs the tools, builds the page and the Android project,
+# builds the app with Gradle, (release only) signs the bundle with your upload key, and keeps the file as a download.
+# A run takes about 8 to 12 minutes. Public repositories use GitHub's computers for free.
+
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "What to build: test = an .apk for your own phone with Google's test ads (no setup needed) · release = the signed .aab for Google Play with your real ads"
+        type: choice
+        default: test
+        options:
+          - test
+          - release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Build Tonequad for Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUILD: ${{ inputs.build }}
+      # your AdMob IDs are saved as repository "Variables" (they are not secret: they are inside every app that shows the ads)
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+      # optional: add this number to the version code (see README, "Starting a new repository")
+      VERSION_CODE_OFFSET: ${{ vars.VERSION_CODE_OFFSET }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # ---- 1. is everything there? ----
+      - name: Check that the kit and your secrets are all there
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          missing=0
+          need() {
+            if [ -z "${!1}" ]; then
+              echo "::error title=Secret missing::The secret $1 is not set. Add it under Settings > Secrets and variables > Actions (README, Part C)."
+              missing=1
+            fi
+          }
+          if [ "$BUILD" = "release" ]; then
+            need ANDROID_KEYSTORE_BASE64
+            need ANDROID_KEYSTORE_PASSWORD
+            need ANDROID_KEY_ALIAS
+            [ "$missing" = "0" ] || exit 1
+            node scripts/check.js --release
+          else
+            node scripts/check.js
+          fi
+
+      # ---- 2. build tools ----
+      - name: Install Capacitor and the plugins
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      # ---- 3. the page and the Android project ----
+      - name: Build the page and make the Android project
+        run: |
+          set -eo pipefail
+          # the version code Google Play counts by: it only has to go up. The run number does that by itself.
+          OFFSET="${VERSION_CODE_OFFSET:-0}"
+          case "$OFFSET" in ''|*[!0-9]*) echo "::error title=Variable problem::VERSION_CODE_OFFSET must be a whole number, not '$OFFSET'."; exit 1;; esac
+          echo "TQ_VERSION_CODE=$((GITHUB_RUN_NUMBER + OFFSET))" >> "$GITHUB_ENV"
+          export TQ_VERSION_CODE=$((GITHUB_RUN_NUMBER + OFFSET))
+          FLAGS=""
+          if [ "$BUILD" = "test" ]; then FLAGS="--test-ads"; fi
+          node scripts/prepare.js $FLAGS          # builds dist/www
+          npx cap add android                      # makes the android/ project
+          node scripts/prepare.js $FLAGS          # patches it: AdMob ID, version, icons, splash
+          npx cap sync android
+
+      # ---- 4. build ----
+      - name: Build the test app (.apk)
+        if: ${{ inputs.build == 'test' }}
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Build the Google Play bundle (.aab)
+        if: ${{ inputs.build == 'release' }}
+        working-directory: android
+        run: ./gradlew bundleRelease --stacktrace
+
+      # ---- 5. name the file, sign it (release) ----
+      - name: Keep the test app
+        if: ${{ inputs.build == 'test' }}
+        run: |
+          set -eo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/Tonequad-$VERSION-test-$TQ_VERSION_CODE.apk"
+          ls -lh out
+
+      - name: Sign the bundle with your upload key
+        if: ${{ inputs.build == 'release' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}      # optional: leave the secret out when the key has the same password
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          node scripts/decode-secret.js ANDROID_KEYSTORE_BASE64 "$RUNNER_TEMP/upload-keystore" --expect=keystore
+          node scripts/sign-aab.js android/app/build/outputs/bundle/release/app-release.aab "out/Tonequad-$VERSION-$TQ_VERSION_CODE.aab" --keystore "$RUNNER_TEMP/upload-keystore" --alias "$ANDROID_KEY_ALIAS"
+          ls -lh out
+
+      - name: Look at what was built
+        run: |
+          set +e
+          echo "version code: $TQ_VERSION_CODE · build: $BUILD"
+          if [ "$BUILD" = "test" ]; then
+            AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -n 1)
+            [ -n "$AAPT" ] && "$AAPT" dump badging out/*.apk | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission)" 
+          else
+            unzip -l out/*.aab | grep -E "META-INF/|BundleConfig|base/manifest|base/dex" | head -20
+          fi
+          exit 0
+
+      # ---- 6. keep the file ----
+      - name: Keep the test app as a download
+        if: ${{ inputs.build == 'test' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: Tonequad-test-app
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep the Google Play bundle as a download
+        if: ${{ inputs.build == 'release' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: Tonequad-Google-Play-bundle
+          path: out/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      # ---- tidy up: the computer is thrown away after the run, but there is no reason to leave the key lying around ----
+      - name: Remove the keystore file
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/upload-keystore"
