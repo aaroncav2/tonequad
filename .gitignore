@@ -1,0 +1,17 @@
+# things that must never be uploaded to GitHub (keys, keystores, passwords) and things the build makes
+node_modules/
+/dist/
+/android/
+/out/
+/keystores/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.json.key
+keystore.properties
+local.properties
+.gradle/
+.DS_Store
