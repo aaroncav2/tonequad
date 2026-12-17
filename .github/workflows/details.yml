@@ -1,0 +1,54 @@
+# Tonequad for Android · "Fill in my name and email"
+#
+# Run this ONCE, before you publish. It puts your name, your support email and your website address into the few files that need
+# them (the support and privacy pages, the store text, the Play Console answers) and saves that as one commit.
+# Actions tab > "Fill in my name and email" > Run workflow > type the two boxes > Run workflow.
+
+name: Fill in my name and email
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Your full legal name, as it is on your Google Play developer account (or your company name)"
+        required: true
+        type: string
+      email:
+        description: "A support email address. It is shown on the public support and privacy pages"
+        required: true
+        type: string
+
+permissions:
+  contents: write            # needed to save the change back to the repository
+
+jobs:
+  fill:
+    name: Fill in the details
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Fill in the placeholders
+        env:
+          # typed values go in through variables, never pasted into the script text
+          NAME: ${{ inputs.name }}
+          EMAIL: ${{ inputs.email }}
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: node scripts/fill-in.js --name "$NAME" --email "$EMAIL" --url "$SITE"
+
+      - name: Save the change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed, so nothing to save."
+          else
+            git commit -m "Fill in name, email and website"
+            git push
+          fi
