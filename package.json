@@ -1,0 +1,27 @@
+{
+  "name": "tonequad-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tonequad for Android: the single-file web app wrapped with Capacitor, with an AdMob banner, built into a signed .aab by GitHub Actions.",
+  "author": "YOUR NAME",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare-app": "node scripts/prepare.js",
+    "check": "node scripts/check.js",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.0.0",
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0"
+  }
+}

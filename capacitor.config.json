@@ -1,0 +1,16 @@
+{
+  "appId": "com.aaroncav2.tonequad",
+  "appName": "Tonequad",
+  "webDir": "dist/www",
+  "backgroundColor": "#0b0d13",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

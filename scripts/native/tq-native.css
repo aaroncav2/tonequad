@@ -1,0 +1,18 @@
+/* Tonequad · Android shell: keeps the app clear of the status bar, the gesture bar and the ad banner.
+   Everything here is under html.tq-native, a class the page script adds only inside the Android app, so it changes nothing anywhere else. */
+html.tq-native {
+  --tq-top: env(safe-area-inset-top, 0px);
+  --tq-right: env(safe-area-inset-right, 0px);
+  --tq-bottom: env(safe-area-inset-bottom, 0px);
+  --tq-left: env(safe-area-inset-left, 0px);
+  --tq-ad: 0px;                                    /* the height of the ad banner; the page script sets it when the banner appears or goes */
+  --tq-pad: calc(var(--tq-top) + var(--tq-bottom) + var(--tq-ad));
+}
+html.tq-native body { position: fixed; top: var(--tq-top); left: var(--tq-left); right: var(--tq-right); bottom: calc(var(--tq-bottom) + var(--tq-ad)); height: auto; }
+html.tq-native #app { height: 100%; }
+html.tq-native #toasts { bottom: calc(var(--tq-bottom) + var(--tq-ad) + var(--ad-gap) + 18px); }
+html.tq-native .picker { top: var(--tq-top); bottom: calc(var(--tq-bottom) + var(--tq-ad)); }
+html.tq-native dialog.modal { inset-block-start: var(--tq-top); inset-block-end: calc(var(--tq-bottom) + var(--tq-ad)); max-height: calc(100dvh - var(--tq-pad) - 2 * var(--ad-gap) - 12px); }
+html.tq-native dialog.modal.banks { height: min(740px, calc(100dvh - var(--tq-pad) - 2 * var(--ad-gap) - 8px)); }
+html.tq-native .help { height: min(640px, calc(100dvh - var(--tq-pad) - 140px - var(--ad-gap))); }
+html.tq-native .shot-big { max-height: calc(100dvh - var(--tq-pad) - 190px - var(--ad-gap)); }
