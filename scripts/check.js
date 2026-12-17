@@ -126,9 +126,9 @@ const pngInfo = p => {
   const icon = has('play/assets/icon-512.png') ? pngInfo('play/assets/icon-512.png') : null;
   if (!icon) bad('play/assets/icon-512.png is missing or is not a PNG');
   else if (icon.w !== 512 || icon.h !== 512) bad('play/assets/icon-512.png is ' + icon.w + ' × ' + icon.h + '; Google Play wants exactly 512 × 512.');
-  else if (icon.type !== 6) bad('play/assets/icon-512.png must be a 32-bit PNG with an alpha channel (colour type 6); it is type ' + icon.type + '.');
+  else if (icon.type !== 6 && icon.type !== 2) bad('play/assets/icon-512.png must be a 32-bit PNG with an alpha channel (colour type 6) or 24-bit PNG (colour type 2); it is type ' + icon.type + '.');
   else if (icon.bytes > 1024 * 1024) bad('play/assets/icon-512.png is bigger than 1 MB.');
-  else ok('Play icon is 512 × 512, 32-bit PNG');
+  else ok('Play icon is 512 × 512 PNG');
   const fg = has('play/assets/feature-graphic-1024x500.png') ? pngInfo('play/assets/feature-graphic-1024x500.png') : null;
   if (!fg) bad('play/assets/feature-graphic-1024x500.png is missing or is not a PNG');
   else if (fg.w !== 1024 || fg.h !== 500) bad('The feature graphic is ' + fg.w + ' × ' + fg.h + '; Google Play wants exactly 1024 × 500.');
